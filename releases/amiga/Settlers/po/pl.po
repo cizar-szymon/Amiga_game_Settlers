@@ -4,6 +4,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: pl\n"
 
+msgid "Original timing"
+msgstr "Tempo jak w oryginale"
+
+msgid "The game runs as the original on the Amiga: it moves on 12.5 times a second, each flag and building has its turn once in 3-4 seconds (the castle sends or takes its knights one at a time). Off: everything every 20 ms, the game is quicker. The game now too; in a LAN game the server's setting counts."
+msgstr "Gra idzie jak oryginał na Amidze: posuwa się 12,5 razy na sekundę, każda flaga i budynek ma swoją kolej raz na 3-4 sekundy (zamek wysyła albo przyjmuje rycerzy po jednym). Wyłączone: wszystko co 20 ms, gra idzie szybciej. Także bieżąca gra; w grze LAN liczy się ustawienie serwera."
+
 msgid "Invert scrolling"
 msgstr "Odwrotne przewijanie"
 
@@ -72,6 +78,12 @@ msgstr "Szybka budowa"
 
 msgid "An option of the original. A double click on a free building site opens the choice of buildings at once."
 msgstr "Opcja oryginału. Dwuklik na wolnym miejscu budowy od razu otwiera wybór budynków."
+
+msgid "Roads as the original"
+msgstr "Drogi jak w oryginale"
+
+msgid "As the original: a road being built joins another road, or ends with a new flag, only with a special click (the right mouse button, or the left one with the right held). Off: a left click on a road joins it too."
+msgstr "Jak w oryginale: budowana droga łączy się z inną drogą albo kończy nową flagą tylko kliknięciem specjalnym (prawy przycisk myszy albo lewy przy wciśniętym prawym). Wyłączone: zwykły lewy klik na drodze też ją łączy."
 
 msgid "Sand on new maps"
 msgstr "Piasek na mapach"
@@ -1128,4 +1140,37 @@ msgstr "Powrót do starego trybu za"
 
 msgid "Loading the game"
 msgstr "Wczytuję grę"
+
+msgid "Update"
+msgstr "Aktualizacja"
+
+msgid "This version"
+msgstr "Ta wersja"
+
+msgid "Newest version"
+msgstr "Najnowsza wersja"
+
+msgid "Asking the update server..."
+msgstr "Pytam serwer aktualizacji..."
+
+msgid "The update server did not answer."
+msgstr "Serwer aktualizacji nie odpowiada."
+
+msgid "Update server not found."
+msgstr "Nie znaleziono serwera aktualizacji."
+
+msgid "No TCP/IP stack (bsdsocket)."
+msgstr "Brak stosu TCP/IP (bsdsocket)."
+
+msgid "The answer of the update server came broken."
+msgstr "Odpowiedź serwera aktualizacji przyszła uszkodzona."
+
+msgid "A new version is out. Get it with WARP HUB."
+msgstr "Jest nowa wersja. Pobierz ją programem WARP HUB."
+
+msgid "You have the newest version."
+msgstr "Masz najnowszą wersję."
+
+msgid "CHECK"
+msgstr "SPRAWDŹ"
 

@@ -8,6 +8,25 @@ Without a network: give the version number (start screen, "Version
 Settlers") and attach RAM:Settlers-state.save and RAM:Settlers-state.txt.
 
 
+0.140 (25.11.2026, beta release)
+--------------------------------
+
+- Original timing (Options -> Advanced, the first option, on at
+  first): the game runs as the original on the Amiga - 12.5 steps a
+  second, each flag and building has its turn once in 3-4 s, the castle
+  sends or takes its knights one at a time. Off: the game is quicker,
+  the castle at once. In a LAN game the server's setting counts.
+- The military chart of the statistics counts every fallen knight once
+  and stays within the chart.
+- Roads as the original (Options -> Video, off at first): a road joins
+  another road, or ends with a new flag, only with a special click (the
+  right button, or the left one with the right held).
+- The gold star on a panel button turns as in the original.
+- The UPDATE button of the Options box: checks for a newer version (the
+  WARP HUB program gets it).
+- A LAN game only with version 0.140 on both sides.
+
+
 0.139 (18.11.2026, beta release)
 --------------------------------
 

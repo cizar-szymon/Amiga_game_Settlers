@@ -143,11 +143,21 @@ Options -> Amiga:
   box only shows that a Warp card is there (from the list of boards, as
   ShowConfig), without the clock.
 Options -> Advanced:
+  Original timing (on at first): the game runs as the original on the
+    Amiga - it moves on 12.5 times a second, each flag and building has
+    its turn once in 3-4 s (the castle sends or takes its knights one at
+    a time, 99 -> 10 defenders takes about 4 min); off: everything every
+    20 ms, the game is quicker, the castle at once. Also the game now and
+    games from saves; in a LAN game the server's setting counts.
   Invert scrolling, Large numbers, Autosave, Stock box until occupied,
   Show FPS (frame counter in the corner),
   Show ping in LAN game (the network's response time, left of the FPS)
 Options -> Video:
   (The left button held on the name of an option: what it does.)
+  Roads as the original (off at first): a road being built joins
+    another road, or ends with a new flag, only with a special click -
+    the right button, or the left one with the right held (as the
+    original); off: a left click on a road joins it too,
   Sand on new maps (the deserts of new maps: None, 10% of normal
     ... Normal, - + buttons),
   Rocks on new maps (the brown boulders of new maps, the same way),
@@ -179,6 +189,16 @@ Options -> Audio:
 
 Settings are kept in Settlers.ini next to the game, saved games in the
 freeserf drawer.
+
+UPDATE (in the Options box, after AMIGA): checks for a newer version of
+the game - shows this version, the newest one and what changed (the
+arrows and the bar scroll the text). The game downloads nothing; the
+new version is downloaded with the program WARP HUB. The address of the
+update server is in Settlers.ini:
+  [update]
+    server = 83.12.152.135:6830
+(the game writes it there at its first start; a new address or port -
+change only this line).
 
 
 PLAYING OVER A NETWORK (LAN)
