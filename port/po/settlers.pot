@@ -3,207 +3,223 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: freeserf/src/advanced-box.cc:120
-msgid "Invert scrolling"
-msgstr ""
-
-#: freeserf/src/advanced-box.cc:122
-msgid "The map moves the other way when it is dragged with the mouse. The cursor keys stay as they are."
+#: freeserf/src/advanced-box.cc:121
+msgid "Original timing"
 msgstr ""
 
 #: freeserf/src/advanced-box.cc:123
-msgid "Large numbers"
-msgstr ""
-
-#: freeserf/src/advanced-box.cc:125
-msgid "Numbers of 1000 and more in the boxes as 12K or .5M instead of >999."
-msgstr ""
-
-#: freeserf/src/advanced-box.cc:126
-msgid "Autosave"
+msgid "The game runs as the original on the Amiga: it moves on 12.5 times a second, each flag and building has its turn once in 3-4 seconds (the castle sends or takes its knights one at a time). Off: everything every 20 ms, the game is quicker. The game now too; in a LAN game the server's setting counts."
 msgstr ""
 
 #: freeserf/src/advanced-box.cc:128
-msgid "Saves the game by itself every 3, 5, 10, 20, 30 or 60 minutes into autosave.save, unless it was paused. A click: the next time."
+msgid "Invert scrolling"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:129
-msgid "Stock box until occupied"
+#: freeserf/src/advanced-box.cc:130
+msgid "The map moves the other way when it is dragged with the mouse. The cursor keys stay as they are."
 msgstr ""
 
 #: freeserf/src/advanced-box.cc:131
-msgid "A click on a new stock opens its building box until its serf has arrived, not the box of its goods."
+msgid "Large numbers"
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:133
+msgid "Numbers of 1000 and more in the boxes as 12K or .5M instead of >999."
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:134
+msgid "Autosave"
 msgstr ""
 
 #: freeserf/src/advanced-box.cc:136
+msgid "Saves the game by itself every 3, 5, 10, 20, 30 or 60 minutes into autosave.save, unless it was paused. A click: the next time."
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:137
+msgid "Stock box until occupied"
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:139
+msgid "A click on a new stock opens its building box until its serf has arrived, not the box of its goods."
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:144
 msgid "Show FPS"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:138
+#: freeserf/src/advanced-box.cc:146
 msgid "The frames a second in the top left corner of the screen (also the FPS Tool Type)."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:140
+#: freeserf/src/advanced-box.cc:148
 msgid "Show ping in LAN game"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:142
+#: freeserf/src/advanced-box.cc:150
 msgid "In a LAN game the time there and back of the connection in milliseconds, left of the FPS."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:145 port/amiga-box.cc:83
+#: freeserf/src/advanced-box.cc:153 port/amiga-box.cc:83
 msgid "Graphics"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:147
+#: freeserf/src/advanced-box.cc:155
 msgid "Sounds"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:148 freeserf/src/advanced-box.cc:265
+#: freeserf/src/advanced-box.cc:156 freeserf/src/advanced-box.cc:281
 msgid "Music"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:150 freeserf/src/popup.cc:2041 freeserf/src/popup.cc:2079
+#: freeserf/src/advanced-box.cc:158 freeserf/src/popup.cc:2044 freeserf/src/popup.cc:2082
 msgid "Language"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:158
+#: freeserf/src/advanced-box.cc:166
 msgid "Smooth"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:159
+#: freeserf/src/advanced-box.cc:167
 msgid "Full speed"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:160
+#: freeserf/src/advanced-box.cc:168
 msgid "Balanced"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:169
+#: freeserf/src/advanced-box.cc:177
 msgid "Fast mapclick"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:171
+#: freeserf/src/advanced-box.cc:179
 msgid "An option of the original. A double click with the right mouse button on the map opens the map window."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:173
+#: freeserf/src/advanced-box.cc:181
 msgid "Fast building"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:175
+#: freeserf/src/advanced-box.cc:183
 msgid "An option of the original. A double click on a free building site opens the choice of buildings at once."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:178
+#: freeserf/src/advanced-box.cc:187
+msgid "Roads as the original"
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:189
+msgid "As the original: a road being built joins another road, or ends with a new flag, only with a special click (the right mouse button, or the left one with the right held). Off: a left click on a road joins it too."
+msgstr ""
+
+#: freeserf/src/advanced-box.cc:194
 msgid "Sand on new maps"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:180
+#: freeserf/src/advanced-box.cc:196
 msgid "How much desert new maps get: None, 10% of normal ... Normal. Not the missions. In a LAN game the setting of the server counts."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:183
+#: freeserf/src/advanced-box.cc:199
 msgid "Rocks on new maps"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:185
+#: freeserf/src/advanced-box.cc:201
 msgid "How many brown boulders new maps get, the same way. They stand in the way of roads and buildings. In a LAN game the server's setting counts."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:190
+#: freeserf/src/advanced-box.cc:206
 msgid "Dead trees on new maps"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:192
+#: freeserf/src/advanced-box.cc:208
 msgid "How many dead trees new maps get, the same way. They stand in the way of buildings. In a LAN game the server's setting counts."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:195
+#: freeserf/src/advanced-box.cc:211
 msgid "More kinds of trees"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:197
+#: freeserf/src/advanced-box.cc:213
 msgid "Mirrored trees and birches among the trees of the map. Only the picture: the game stays the same."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:200
+#: freeserf/src/advanced-box.cc:216
 msgid "Wild boars"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:202
+#: freeserf/src/advanced-box.cc:218
 msgid "A few dark brown wild boars among the trees, with their sounds. Only the picture: the game stays the same."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:207
+#: freeserf/src/advanced-box.cc:223
 msgid "Terraforming wasteland"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:209
+#: freeserf/src/advanced-box.cc:225
 msgid "Foresters plant on sand first, the sand around a new tree turns to grass for good (cacti and bones go). Lumberjacks fell dead trees first (no lumber), palms too, stonecutters break the brown boulders (no stone). New games and the game now; in a LAN game the server's setting counts."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:214
+#: freeserf/src/advanced-box.cc:230
 msgid "Large games"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:216
+#: freeserf/src/advanced-box.cc:232
 msgid "When a large game is too much for the CPU: Smooth - one game step a frame, the smoothest picture, the game slower; Balanced - steps for about a frame of time; Full speed - up to five steps a frame, the game fastest, fewer frames. Small games run at full speed anyway."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:259
+#: freeserf/src/advanced-box.cc:275
 msgid "Sound output"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:261
+#: freeserf/src/advanced-box.cc:277
 msgid "Paula: the sound chip of the Amiga (audio.device), 8 bits. AHI: ahi.device in 16 bits - a sound card, or Paula through the AHI drivers (AHI prefs). A click: the other one, at once; kept for the next start. If AHI does not open, Paula stays."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:266
+#: freeserf/src/advanced-box.cc:282
 msgid "The music of the game on or off (the M key)."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:267
+#: freeserf/src/advanced-box.cc:283
 msgid "Sound effects"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:269
+#: freeserf/src/advanced-box.cc:285
 msgid "The sounds of the game on or off (the S key)."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:270
+#: freeserf/src/advanced-box.cc:286
 msgid "Volume"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:272
+#: freeserf/src/advanced-box.cc:288
 msgid "How loud the sounds and the music are together, 0 to 100."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:273
+#: freeserf/src/advanced-box.cc:289
 msgid "Music volume"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:275
+#: freeserf/src/advanced-box.cc:291
 msgid "How loud the music is, 0 to 100 (times Volume)."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:276
+#: freeserf/src/advanced-box.cc:292
 msgid "Effects volume"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:278
+#: freeserf/src/advanced-box.cc:294
 msgid "How loud the sound effects are, 0 to 100 (times Volume); a sound already playing keeps its volume."
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:298
+#: freeserf/src/advanced-box.cc:314
 msgid "Video"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:300
+#: freeserf/src/advanced-box.cc:316
 msgid "Audio"
 msgstr ""
 
-#: freeserf/src/advanced-box.cc:342
+#: freeserf/src/advanced-box.cc:358
 msgid "Nothing here yet."
 msgstr ""
 
@@ -303,11 +319,11 @@ msgstr ""
 msgid "DELETE"
 msgstr ""
 
-#: freeserf/src/interface.cc:538
+#: freeserf/src/interface.cc:546
 msgid "SENDING THE BUG REPORT"
 msgstr ""
 
-#: freeserf/src/interface.cc:551
+#: freeserf/src/interface.cc:559
 msgid "BUG REPORT NO. %s SENT"
 msgstr ""
 
@@ -935,364 +951,364 @@ msgstr ""
 msgid "Your knights\njust lost the\nfight"
 msgstr ""
 
-#: freeserf/src/popup.cc:1696
+#: freeserf/src/popup.cc:1699
 msgid "GROUND-ANALYSIS:"
 msgstr ""
 
-#: freeserf/src/popup.cc:1860
+#: freeserf/src/popup.cc:1863
 msgctxt "knight occupation"
 msgid "Minimum"
 msgstr ""
 
-#: freeserf/src/popup.cc:1860
+#: freeserf/src/popup.cc:1863
 msgctxt "knight occupation"
 msgid "Weak"
 msgstr ""
 
-#: freeserf/src/popup.cc:1861
+#: freeserf/src/popup.cc:1864
 msgctxt "knight occupation"
 msgid "Medium"
 msgstr ""
 
-#: freeserf/src/popup.cc:1861
+#: freeserf/src/popup.cc:1864
 msgctxt "knight occupation"
 msgid "Good"
 msgstr ""
 
-#: freeserf/src/popup.cc:1862
+#: freeserf/src/popup.cc:1865
 msgctxt "knight occupation"
 msgid "Full"
 msgstr ""
 
-#: freeserf/src/popup.cc:2012
+#: freeserf/src/popup.cc:2015
 msgid "Do you want\nto quit\nSettlers?"
 msgstr ""
 
-#: freeserf/src/popup.cc:2014
+#: freeserf/src/popup.cc:2017
 msgid "Do you want\nto quit\nthis game?"
 msgstr ""
 
-#: freeserf/src/popup.cc:2020 freeserf/src/popup.cc:2022 freeserf/src/popup.cc:2027
+#: freeserf/src/popup.cc:2023 freeserf/src/popup.cc:2025 freeserf/src/popup.cc:2030
 msgid "Yes"
 msgstr ""
 
-#: freeserf/src/popup.cc:2021
+#: freeserf/src/popup.cc:2024
 msgid "Do you want\nto save\nthe game?"
 msgstr ""
 
-#: freeserf/src/popup.cc:2023 freeserf/src/popup.cc:2028 freeserf/src/popup.cc:2036
+#: freeserf/src/popup.cc:2026 freeserf/src/popup.cc:2031 freeserf/src/popup.cc:2039
 msgid "No"
 msgstr ""
 
-#: freeserf/src/popup.cc:2033
+#: freeserf/src/popup.cc:2036
 msgid "The game has not\nbeen saved\nrecently.\nAre you\nsure?"
 msgstr ""
 
-#: freeserf/src/popup.cc:2042
+#: freeserf/src/popup.cc:2045
 msgid "The language of the texts: English, Deutsch, Polski. A click: the next one, kept for the next start."
 msgstr ""
 
-#: freeserf/src/popup.cc:2044 freeserf/src/popup.cc:2083
+#: freeserf/src/popup.cc:2047 freeserf/src/popup.cc:2086
 msgid "Font"
 msgstr ""
 
-#: freeserf/src/popup.cc:2045
+#: freeserf/src/popup.cc:2048
 msgid "The letters of the texts: Original, the font of the game; Readable, plainer letters with small letters. A click: the other one, kept for the next start."
 msgstr ""
 
-#: freeserf/src/popup.cc:2048 freeserf/src/popup.cc:2093
+#: freeserf/src/popup.cc:2051 freeserf/src/popup.cc:2096
 msgid "Messages"
 msgstr ""
 
-#: freeserf/src/popup.cc:2049
+#: freeserf/src/popup.cc:2052
 msgid "How many messages the game shows: None, Few, Most, All."
 msgstr ""
 
-#: freeserf/src/popup.cc:2051 freeserf/src/popup.cc:2101
+#: freeserf/src/popup.cc:2054 freeserf/src/popup.cc:2104
 msgid "Aspect"
 msgstr ""
 
-#: freeserf/src/popup.cc:2052
+#: freeserf/src/popup.cc:2055
 msgid "The shape of the screen, 4:3 or 16:9: it chooses the modes of Screen. A click: the other one."
 msgstr ""
 
-#: freeserf/src/popup.cc:2054 freeserf/src/popup.cc:2103 port/amiga-box.cc:85
+#: freeserf/src/popup.cc:2057 freeserf/src/popup.cc:2106 port/amiga-box.cc:85
 msgid "Screen"
 msgstr ""
 
-#: freeserf/src/popup.cc:2055
+#: freeserf/src/popup.cc:2058
 msgid "The screen mode; the arrows change it at once. Kept for the next start."
 msgstr ""
 
-#: freeserf/src/popup.cc:2086
+#: freeserf/src/popup.cc:2089
 msgid "Readable"
 msgstr ""
 
-#: freeserf/src/popup.cc:2086
+#: freeserf/src/popup.cc:2089
 msgid "Original"
 msgstr ""
 
-#: freeserf/src/popup.cc:2089
+#: freeserf/src/popup.cc:2092
 msgctxt "messages"
 msgid "None"
 msgstr ""
 
-#: freeserf/src/popup.cc:2089
+#: freeserf/src/popup.cc:2092
 msgctxt "messages"
 msgid "Few"
 msgstr ""
 
-#: freeserf/src/popup.cc:2090
+#: freeserf/src/popup.cc:2093
 msgctxt "messages"
 msgid "Most"
 msgstr ""
 
-#: freeserf/src/popup.cc:2090
+#: freeserf/src/popup.cc:2093
 msgctxt "messages"
 msgid "All"
 msgstr ""
 
-#: freeserf/src/popup.cc:2109
+#: freeserf/src/popup.cc:2112
 msgid "Fullscreen video"
 msgstr ""
 
-#: freeserf/src/popup.cc:2258
+#: freeserf/src/popup.cc:2261
 msgid "MINING\nOUTPUT:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2287
+#: freeserf/src/popup.cc:2290
 msgid "Ordered\nBuilding"
 msgstr ""
 
-#: freeserf/src/popup.cc:2367
+#: freeserf/src/popup.cc:2370
 msgid "Defenders:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2377
+#: freeserf/src/popup.cc:2380
 msgid "State:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2444
+#: freeserf/src/popup.cc:2447
 msgid "Transport Info:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2456
+#: freeserf/src/popup.cc:2459
 msgid "Index:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2795
+#: freeserf/src/popup.cc:2798
 msgid "Stock of\nthis building:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2867
+#: freeserf/src/popup.cc:2870
 msgid "CONGRATULATIONS."
 msgstr ""
 
-#: freeserf/src/popup.cc:2868
+#: freeserf/src/popup.cc:2871
 msgid "YOUR ENEMIES\nRESIGN. YOU\nHAVE WON THIS\nMISSION."
 msgstr ""
 
-#: freeserf/src/popup.cc:2874
+#: freeserf/src/popup.cc:2877
 msgid "NEW PASSWORD:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2878
+#: freeserf/src/popup.cc:2881
 msgid "SORRY, ONLY ONE\nOF YOUR ENEMIES\nHAS GAINED THE\nSUPERIORITY IN\nTHIS MISSION"
 msgstr ""
 
-#: freeserf/src/popup.cc:2884
+#: freeserf/src/popup.cc:2887
 msgid "WELL DONE."
 msgstr ""
 
-#: freeserf/src/popup.cc:2885
+#: freeserf/src/popup.cc:2888
 msgid "YOU COMPLETED\nTHIS TUTORIAL\nGAME."
 msgstr ""
 
-#: freeserf/src/popup.cc:2891
+#: freeserf/src/popup.cc:2894
 msgid "THE BLUE\nSETTLERS HAVE\nGAINED THE\nSUPERIORITY"
 msgstr ""
 
-#: freeserf/src/popup.cc:2892
+#: freeserf/src/popup.cc:2895
 msgid "THE RED\nSETTLERS HAVE\nGAINED THE\nSUPERIORITY"
 msgstr ""
 
-#: freeserf/src/popup.cc:2893
+#: freeserf/src/popup.cc:2896
 msgid "THE VIOLET\nSETTLERS HAVE\nGAINED THE\nSUPERIORITY"
 msgstr ""
 
-#: freeserf/src/popup.cc:2894
+#: freeserf/src/popup.cc:2897
 msgid "THE YELLOW\nSETTLERS HAVE\nGAINED THE\nSUPERIORITY"
 msgstr ""
 
-#: freeserf/src/popup.cc:2909
+#: freeserf/src/popup.cc:2912
 msgid "Build a guard hut and a guard tower and a fortress."
 msgstr ""
 
-#: freeserf/src/popup.cc:2910
+#: freeserf/src/popup.cc:2913
 msgid "Produce five planks and five stones."
 msgstr ""
 
-#: freeserf/src/popup.cc:2911
+#: freeserf/src/popup.cc:2914
 msgid "Produce five fish and five meat and five bread."
 msgstr ""
 
-#: freeserf/src/popup.cc:2912
+#: freeserf/src/popup.cc:2915
 msgid "Smelt five steel bars and five gold bars."
 msgstr ""
 
-#: freeserf/src/popup.cc:2913
+#: freeserf/src/popup.cc:2916
 msgid "Make ten weapons and ten tools."
 msgstr ""
 
-#: freeserf/src/popup.cc:2914
+#: freeserf/src/popup.cc:2917
 msgid "Conquer all the land of the enemy."
 msgstr ""
 
-#: freeserf/src/popup.cc:2924
+#: freeserf/src/popup.cc:2927
 msgid "TUTORIAL %d"
 msgstr ""
 
-#: freeserf/src/popup.cc:2930
+#: freeserf/src/popup.cc:2933
 msgid "ORDERS:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2959
+#: freeserf/src/popup.cc:2962
 msgid "Demolish:"
 msgstr ""
 
-#: freeserf/src/popup.cc:2960
+#: freeserf/src/popup.cc:2963
 msgid "Click here"
 msgstr ""
 
-#: freeserf/src/popup.cc:2961
+#: freeserf/src/popup.cc:2964
 msgid "if you are\nsure"
 msgstr ""
 
-#: freeserf/src/popup.cc:2976
+#: freeserf/src/popup.cc:2979
 msgid "Save Game"
-msgstr ""
-
-#: freeserf/src/popup.cc:4813
-msgctxt "building"
-msgid "Fisher"
-msgstr ""
-
-#: freeserf/src/popup.cc:4814
-msgctxt "building"
-msgid "Lumberjack"
-msgstr ""
-
-#: freeserf/src/popup.cc:4815
-msgctxt "building"
-msgid "Boatbuilder"
 msgstr ""
 
 #: freeserf/src/popup.cc:4816
 msgctxt "building"
-msgid "Stonecutter"
+msgid "Fisher"
 msgstr ""
 
 #: freeserf/src/popup.cc:4817
 msgctxt "building"
-msgid "Stone mine"
+msgid "Lumberjack"
 msgstr ""
 
 #: freeserf/src/popup.cc:4818
 msgctxt "building"
-msgid "Coal mine"
+msgid "Boatbuilder"
 msgstr ""
 
 #: freeserf/src/popup.cc:4819
 msgctxt "building"
-msgid "Iron mine"
+msgid "Stonecutter"
 msgstr ""
 
 #: freeserf/src/popup.cc:4820
 msgctxt "building"
-msgid "Gold mine"
+msgid "Stone mine"
 msgstr ""
 
 #: freeserf/src/popup.cc:4821
 msgctxt "building"
-msgid "Forester"
+msgid "Coal mine"
 msgstr ""
 
 #: freeserf/src/popup.cc:4822
 msgctxt "building"
-msgid "Storehouse"
+msgid "Iron mine"
 msgstr ""
 
 #: freeserf/src/popup.cc:4823
 msgctxt "building"
-msgid "Guard hut"
+msgid "Gold mine"
 msgstr ""
 
 #: freeserf/src/popup.cc:4824
 msgctxt "building"
-msgid "Farm"
+msgid "Forester"
 msgstr ""
 
 #: freeserf/src/popup.cc:4825
 msgctxt "building"
-msgid "Butcher"
+msgid "Storehouse"
 msgstr ""
 
 #: freeserf/src/popup.cc:4826
 msgctxt "building"
-msgid "Pig farm"
+msgid "Guard hut"
 msgstr ""
 
 #: freeserf/src/popup.cc:4827
 msgctxt "building"
-msgid "Mill"
+msgid "Farm"
 msgstr ""
 
 #: freeserf/src/popup.cc:4828
 msgctxt "building"
-msgid "Bakery"
+msgid "Butcher"
 msgstr ""
 
 #: freeserf/src/popup.cc:4829
 msgctxt "building"
-msgid "Sawmill"
+msgid "Pig farm"
 msgstr ""
 
 #: freeserf/src/popup.cc:4830
 msgctxt "building"
-msgid "Steel smelter"
+msgid "Mill"
 msgstr ""
 
 #: freeserf/src/popup.cc:4831
 msgctxt "building"
-msgid "Toolmaker"
+msgid "Bakery"
 msgstr ""
 
 #: freeserf/src/popup.cc:4832
 msgctxt "building"
-msgid "Weaponsmith"
+msgid "Sawmill"
 msgstr ""
 
 #: freeserf/src/popup.cc:4833
 msgctxt "building"
-msgid "Guard tower"
+msgid "Steel smelter"
 msgstr ""
 
 #: freeserf/src/popup.cc:4834
 msgctxt "building"
-msgid "Fortress"
+msgid "Toolmaker"
 msgstr ""
 
 #: freeserf/src/popup.cc:4835
 msgctxt "building"
-msgid "Gold smelter"
+msgid "Weaponsmith"
 msgstr ""
 
 #: freeserf/src/popup.cc:4836
 msgctxt "building"
+msgid "Guard tower"
+msgstr ""
+
+#: freeserf/src/popup.cc:4837
+msgctxt "building"
+msgid "Fortress"
+msgstr ""
+
+#: freeserf/src/popup.cc:4838
+msgctxt "building"
+msgid "Gold smelter"
+msgstr ""
+
+#: freeserf/src/popup.cc:4839
+msgctxt "building"
 msgid "Castle"
 msgstr ""
 
-#: freeserf/src/popup.cc:4951
+#: freeserf/src/popup.cc:4954
 msgid "Flag"
 msgstr ""
 

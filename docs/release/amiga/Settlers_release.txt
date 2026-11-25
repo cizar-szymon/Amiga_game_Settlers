@@ -8,6 +8,25 @@ startowy, "Version Settlers") i dolacz pliki RAM:Settlers-state.save
 oraz RAM:Settlers-state.txt.
 
 
+0.140 (25.11.2026, wydanie beta)
+--------------------------------
+
+- Tempo jak w oryginale (Options -> Advanced, pierwsza opcja, domyslnie
+  wlaczone): gra idzie jak oryginal na Amidze - 12,5 krokow na sekunde,
+  kazda flaga i budynek ma swoja kolej raz na 3-4 s, zamek wysyla albo
+  przyjmuje rycerzy po jednym. Wylaczone: gra szybsza, zamek od razu.
+  W grze LAN obowiazuje ustawienie serwera.
+- Wykres sily wojskowej w statystykach liczy kazdego poleglego rycerza
+  raz i zostaje w ramce wykresu.
+- Drogi jak w oryginale (Options -> Video, domyslnie wylaczone): droga
+  laczy sie z inna droga albo konczy nowa flaga tylko kliknieciem
+  specjalnym (prawy albo lewy przy wcisnietym prawym).
+- Zlota gwiazdka na przycisku panelu kreci sie jak w oryginale.
+- Przycisk UPDATE w oknie Options: sprawdza, czy jest nowsza wersja
+  (pobiera ja program WARP HUB).
+- Gra LAN tylko z wersja 0.140 po obu stronach.
+
+
 0.139 (18.11.2026, wydanie beta)
 --------------------------------
 

@@ -13,6 +13,8 @@
  * done on both at the same turn (LanCommand, turns of 4 steps, delay 2).
  * Both games must stay the same.
  *
+ * -O: original timing (Options -> Advanced; in SETUP from version 7).
+ *
  * -s PCT: the size of the deserts (Sand of the Advanced box); the number
  * of desert triangles is printed.
  *
@@ -210,7 +212,7 @@ static int lockstep(const std::string &setup, unsigned int steps,
 
 int main(int argc, char *argv[]) {
   unsigned int map_size = 4, steps = 3000, every = 250, ai = 1;
-  bool lock = false;
+  bool lock = false, orig_timing = false;
   unsigned int sand = 100, rocks = 100;
   for (int i = 1; i < argc; i++) {
     const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : nullptr;
@@ -219,6 +221,7 @@ int main(int argc, char *argv[]) {
     else if (!strcmp(a, "-k") && v) { every = atoi(v); i++; }
     else if (!strcmp(a, "-a") && v) { ai = atoi(v); i++; }
     else if (!strcmp(a, "-l")) { lock = true; }
+    else if (!strcmp(a, "-O")) { orig_timing = true; }  /* original timing */
     else if (!strcmp(a, "-s") && v) { sand = atoi(v); i++; }
     else if (!strcmp(a, "-r") && v) { rocks = atoi(v); i++; }
     else {
@@ -241,6 +244,7 @@ int main(int argc, char *argv[]) {
   mission->set_default_colors();
   mission->set_sand_percent(sand);
   mission->set_rock_percent(rocks);
+  mission->set_orig_timing(orig_timing);
 
   std::string setup = lan_encode_setup(mission, Random("5612341278563412"),
                                        kDelay);

@@ -4,6 +4,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: de\n"
 
+msgid "Original timing"
+msgstr "Tempo wie im Original"
+
+msgid "The game runs as the original on the Amiga: it moves on 12.5 times a second, each flag and building has its turn once in 3-4 seconds (the castle sends or takes its knights one at a time). Off: everything every 20 ms, the game is quicker. The game now too; in a LAN game the server's setting counts."
+msgstr "Das Spiel läuft wie das Original auf dem Amiga: es geht 12,5-mal pro Sekunde weiter, jede Fahne und jedes Gebäude ist alle 3-4 Sekunden an der Reihe (die Burg schickt oder nimmt ihre Ritter einzeln). Aus: alles alle 20 ms, das Spiel ist schneller. Auch das laufende Spiel; im LAN-Spiel zählt die Einstellung des Servers."
+
 msgid "Invert scrolling"
 msgstr "Umgekehrt scrollen"
 
@@ -72,6 +78,12 @@ msgstr "Schnelles Bauen"
 
 msgid "An option of the original. A double click on a free building site opens the choice of buildings at once."
 msgstr "Eine Option des Originals. Ein Doppelklick auf einen freien Bauplatz öffnet sofort die Auswahl der Gebäude."
+
+msgid "Roads as the original"
+msgstr "Wege wie im Original"
+
+msgid "As the original: a road being built joins another road, or ends with a new flag, only with a special click (the right mouse button, or the left one with the right held). Off: a left click on a road joins it too."
+msgstr "Wie im Original: ein Weg im Bau verbindet sich mit einem anderen Weg oder endet mit einer neuen Fahne nur mit einem Sonderklick (rechte Maustaste oder die linke bei gedrückter rechter). Aus: ein Linksklick auf einen Weg verbindet auch."
 
 msgid "Sand on new maps"
 msgstr "Sand auf Karten"

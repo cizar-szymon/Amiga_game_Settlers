@@ -13,13 +13,14 @@ card and a 68040/68060, at up to 800×600. It is a port of
 game (GPL-3.0), with a native Amiga backend (no SDL): an 8-bit Picasso96 screen,
 Paula or AHI sound, the game's own music module and the original Amiga graphics.
 
-**Current version: 0.139 (beta, 18.11.2026)** – the archive is
-[`releases/amiga/Settlers-0.139.zip`](releases/amiga/Settlers-0.139.zip)
+**Current version: 0.140 (beta, 25.11.2026)** – the archive is
+[`releases/amiga/Settlers-0.140.zip`](releases/amiga/Settlers-0.140.zip)
 (the same files unpacked: [`releases/amiga/Settlers`](releases/amiga/Settlers)).
 
-> **Important update for the gameplay – please use 0.139.** This version changes the
-> game logic: it now plays by the rules of the original Amiga game. Saved games of
-> older versions load and go on by the new rules; a LAN game needs 0.139 on both sides.
+> **The pace of the original – please use 0.140.** The game plays by the rules of the
+> original Amiga game and, with *Original timing* (Options → Advanced, on at first), at
+> its pace too. Saved games of older versions load and go on that way; a LAN game needs
+> 0.140 on both sides.
 
 ![The game at 640×480 on a 68060](docs/shots/v1.png)
 
@@ -68,7 +69,7 @@ changes from the original: [English (PDF)](docs/bulletin/Settlers-bulletin.pdf) 
 
 ## Getting started
 
-1. Unpack the archive to your hard disk, e.g. `UnZip Settlers-0.139.zip -d Work:Games`.
+1. Unpack the archive to your hard disk, e.g. `UnZip Settlers-0.140.zip -d Work:Games`.
 2. Copy from the original disks to `Settlers/data/amiga`:
    from disk 3 `gfxheader`, `gfxfast`, `gfxchip`, `sounds`, `extro`;
    from disk 2 `gfxpics`, `music`.

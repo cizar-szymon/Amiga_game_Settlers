@@ -11,6 +11,14 @@
  * -z starts a new game on a random map of that size (1-10) with four
  * computer players instead of a mission.
  *
+ * -O original timing (Game::orig_timing, Options -> Advanced): every 4th
+ * step a loop of the original (8 ticks), flags and buildings by slots;
+ * -T the timing of the port (the option off). Without either: as saved.
+ * -O2 (trial) also the serfs as those off the screen in the original.
+ *
+ * -K W1,W2,S: player 0's castle wants W1 defenders from the start, W2 from
+ * step S; the game time until the castle has them is printed.
+ *
  * -c builds player 0's castle at the free place nearest to the map centre,
  * so that a save made with -s shows a game in progress (the scene of the
  * performance tests of the Amiga port).
@@ -39,6 +47,7 @@
 #include "src/log.h"
 #include "src/map.h"
 #include "src/player.h"
+#include "src/inventory.h"
 
 #ifdef __AMIGA__
 #include "amiga_time.h"
@@ -125,6 +134,85 @@ extern unsigned long game_prof[64];
 extern unsigned long game_prof_serf[64], game_prof_serf_n[64];
 extern unsigned long flag_search_count[8];
 static unsigned long prof_now() { return now_ms(); }
+extern unsigned long serf_delivered_total;
+extern unsigned long serf_walk_steps_total;
+extern unsigned long serf_step_ticks_actual, serf_step_ticks_nominal;
+extern bool serf_step_stats;
+extern unsigned long serf_fights_total;
+
+static void set_castle_wanted(Player *player, int wanted) {
+  while (player->get_castle_knights_wanted() < wanted &&
+         player->get_castle_knights_wanted() < 99) {
+    player->increase_castle_knights_wanted();
+  }
+  while (player->get_castle_knights_wanted() > wanted &&
+         player->get_castle_knights_wanted() > 1) {
+    player->decrease_castle_knights_wanted();
+  }
+}
+
+/* The economy of the players (trial of Game::orig_schedule). */
+static void print_economy(Game *game) {
+  printf("made %lu resources, delivered %lu to buildings\n",
+         Player::res_made_total, serf_delivered_total);
+  printf("step time / nominal: %lu / %lu ticks = %lu.%03lu\n",
+         serf_step_ticks_actual, serf_step_ticks_nominal,
+         serf_step_ticks_actual / (serf_step_ticks_nominal | 1),
+         (serf_step_ticks_actual % (serf_step_ticks_nominal | 1)) * 1000 /
+           (serf_step_ticks_nominal | 1));
+  printf("fights %lu\n", serf_fights_total);
+  printf("transporters' steps on roads %lu\n", serf_walk_steps_total);
+  for (unsigned int pi = 0; pi < 4; pi++) {
+    Player *player = game->get_player(pi);
+    if (player == nullptr) continue;
+    int done = 0;
+    for (int t = 0; t < 24; t++) done += player->get_completed_building_count(t);
+    unsigned long stock = 0;
+    for (Inventory *inv : game->get_player_inventories(player)) {
+      for (int r = 0; r < 26; r++) {
+        stock += inv->get_count_of(static_cast<Resource::Type>(r));
+      }
+    }
+    unsigned int counted = 0;
+    for (Serf *serf : game->get_player_serfs(player)) {
+      Serf::Type t = serf->get_type();
+      if (t >= Serf::TypeKnight0 && t <= Serf::TypeKnight4) {
+        counted += 1u << (t - Serf::TypeKnight0);
+      }
+    }
+    for (unsigned int q = 0; q < 4; q++) {
+      Player *other = game->get_player(q);
+      if (other == nullptr) continue;
+      for (Serf *serf : game->get_player_serfs(other)) {
+        Serf *loser = serf->fight_loser();
+        if (loser == nullptr || loser->get_owner() != player->get_index()) {
+          continue;
+        }
+        Serf::Type t = loser->get_type();
+        if (t >= Serf::TypeKnight0 && t <= Serf::TypeKnight4) {
+          counted -= 1u << (t - Serf::TypeKnight0);
+        }
+      }
+    }
+    printf("player %u: military score %u, from the knights %u%s"
+           "\n", player->get_index(), player->get_total_military_score(),
+           counted, static_cast<unsigned int>(
+             player->get_total_military_score()) == counted ? "" : " DIFFERENT");
+    int knights = 0, serfs = 0;
+    for (int t = 0; t < 27; t++) {
+      serfs += player->get_serf_count(t);
+      if (t >= Serf::TypeKnight0 && t <= Serf::TypeKnight4) {
+        knights += player->get_serf_count(t);
+      }
+    }
+    printf("player %u%s: land %d, buildings done %d (score %d), stock %lu,"
+           " serfs %d, knights %d (military %d), castle %d/%d\n",
+           player->get_index(), player->is_ai() ? " (AI)" : "",
+           player->get_land_area(), done, player->get_building_score(),
+           stock, serfs, knights, player->get_total_military_score(),
+           player->get_castle_knights(), player->get_castle_knights_wanted());
+  }
+}
 
 /* The fish in the water of the whole map (Map::update_hidden spawns and moves
    them): the positions in water, those with fish, the fish. */
@@ -150,6 +238,9 @@ int main(int argc, char *argv[]) {
   std::string seed = "4764524674278577";
   bool castle = false;
   unsigned int map_size = 0;
+  int timing = -1;  /* -O 1, -T 0, -1 as saved / new game: off */
+  int k_w1 = 0, k_w2 = 0;
+  unsigned int k_step = 0;
 
   for (int i = 1; i < argc; i++) {
     const char *a = argv[i];
@@ -164,6 +255,16 @@ int main(int argc, char *argv[]) {
     else if (!strcmp(a, "-p")) { profile = true; }
     else if (!strcmp(a, "-P")) { profile = true; detail = true; }
     else if (!strcmp(a, "-V")) { Game::serf_mirror_verify = true; }
+    else if (!strcmp(a, "-O")) { timing = 1; }
+    else if (!strcmp(a, "-T")) { timing = 0; }
+    else if (!strcmp(a, "-O2")) {
+      timing = 1;
+      Game::orig_schedule_serfs = true;
+    }
+    else if (!strcmp(a, "-K") && v) {
+      sscanf(v, "%d,%d,%u", &k_w1, &k_w2, &k_step);
+      i++;
+    }
 #ifdef __AMIGA__
     else if (!strcmp(a, "-S") && i + 1 < argc) {
       /* -S delay,count,us: the sampling profiler (amiga_sampler.c). */
@@ -186,6 +287,7 @@ int main(int argc, char *argv[]) {
 
   Log::set_level(Log::LevelWarn);
   crc_init();
+  serf_step_stats = true;
 
   GameManager &gm = GameManager::get_instance();
   uint32_t t0 = now_ms();
@@ -222,6 +324,8 @@ int main(int argc, char *argv[]) {
   }
   /* A game read from a save is paused (speed 0 is not stored). */
   if (game->is_paused()) game->speed_reset();
+  if (timing >= 0) game->set_orig_timing(timing != 0);
+  printf("timing: %s\n", game->get_orig_timing() ? "original" : "port");
   if (castle && !build_castle_near_centre(game.get())) {
     printf("ERROR: no place for player 0's castle\n");
     return 10;
@@ -239,10 +343,33 @@ int main(int argc, char *argv[]) {
   uint32_t tsum = 0, tmax = 0;
   if (profile) game_prof_ms = prof_now;
   if (detail) game_prof_detail_ms = prof_now;
+  Player *p0 = game->get_player(0);
+  unsigned int k_since_tick = game->get_tick();
+  bool k_reached = true;
+  if (k_w1 != 0 && p0 != nullptr) {
+    set_castle_wanted(p0, k_w1);
+    k_reached = false;
+    printf("castle: %d defenders, wanted %d\n", p0->get_castle_knights(),
+           p0->get_castle_knights_wanted());
+  }
   for (unsigned int s = 1; s <= steps; s++) {
+    if (k_w2 != 0 && s == k_step && p0 != nullptr) {
+      set_castle_wanted(p0, k_w2);
+      k_since_tick = game->get_tick();
+      k_reached = false;
+      printf("castle at step %u: %d defenders, wanted %d\n", s,
+             p0->get_castle_knights(), p0->get_castle_knights_wanted());
+    }
     uint32_t a = now_ms();
     game->update();
     uint32_t d = now_ms() - a;
+    if (!k_reached && p0 != nullptr &&
+        p0->get_castle_knights() == p0->get_castle_knights_wanted()) {
+      k_reached = true;
+      unsigned int dt = game->get_tick() - k_since_tick;
+      printf("castle: %d defenders reached at step %u, %u.%02u s of game\n",
+             p0->get_castle_knights(), s, dt / 100, dt % 100);
+    }
     tsum += d;
     if (d > tmax) tmax = d;
     if (s % every == 0 || s == steps) {
@@ -262,6 +389,11 @@ int main(int argc, char *argv[]) {
   }
   printf("done: %u steps in %u ms\n", steps,
          static_cast<unsigned>(tsum));
+  print_economy(game.get());
+  if (!k_reached && p0 != nullptr) {
+    printf("castle: %d defenders, wanted %d - not reached\n",
+           p0->get_castle_knights(), p0->get_castle_knights_wanted());
+  }
   print_fish(game.get());
   {
     /* The serfs by the table of the game: all, idle in a stock. */

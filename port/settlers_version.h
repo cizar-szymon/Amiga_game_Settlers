@@ -3,10 +3,10 @@
 #ifndef PORT_SETTLERS_VERSION_H_
 #define PORT_SETTLERS_VERSION_H_
 
-#define SETTLERS_VERSION "0.139"
+#define SETTLERS_VERSION "0.140"
 /* A test build: "TEST <version>" in the top left corner (where the FPS
    are, while they are off). Empty for an official release. */
 #define SETTLERS_LABEL ""
-#define SETTLERS_DATE "18.11.2026"
+#define SETTLERS_DATE "25.11.2026"
 
 #endif  // PORT_SETTLERS_VERSION_H_

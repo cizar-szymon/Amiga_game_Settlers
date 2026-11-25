@@ -36,6 +36,14 @@ T = {
  ('', 'An option of the original. A double click on a free building site opens the choice of buildings at once.'):
    ('Opcja oryginału. Dwuklik na wolnym miejscu budowy od razu otwiera wybór budynków.',
     'Eine Option des Originals. Ein Doppelklick auf einen freien Bauplatz öffnet sofort die Auswahl der Gebäude.'),
+ ('', 'Original timing'): ('Tempo jak w oryginale', 'Tempo wie im Original'),
+ ('', 'The game runs as the original on the Amiga: it moves on 12.5 times a second, each flag and building has its turn once in 3-4 seconds (the castle sends or takes its knights one at a time). Off: everything every 20 ms, the game is quicker. The game now too; in a LAN game the server\'s setting counts.'):
+   ('Gra idzie jak oryginał na Amidze: posuwa się 12,5 razy na sekundę, każda flaga i budynek ma swoją kolej raz na 3-4 sekundy (zamek wysyła albo przyjmuje rycerzy po jednym). Wyłączone: wszystko co 20 ms, gra idzie szybciej. Także bieżąca gra; w grze LAN liczy się ustawienie serwera.',
+    'Das Spiel läuft wie das Original auf dem Amiga: es geht 12,5-mal pro Sekunde weiter, jede Fahne und jedes Gebäude ist alle 3-4 Sekunden an der Reihe (die Burg schickt oder nimmt ihre Ritter einzeln). Aus: alles alle 20 ms, das Spiel ist schneller. Auch das laufende Spiel; im LAN-Spiel zählt die Einstellung des Servers.'),
+ ('', 'Roads as the original'): ('Drogi jak w oryginale', 'Wege wie im Original'),
+ ('', 'As the original: a road being built joins another road, or ends with a new flag, only with a special click (the right mouse button, or the left one with the right held). Off: a left click on a road joins it too.'):
+   ('Jak w oryginale: budowana droga łączy się z inną drogą albo kończy nową flagą tylko kliknięciem specjalnym (prawy przycisk myszy albo lewy przy wciśniętym prawym). Wyłączone: zwykły lewy klik na drodze też ją łączy.',
+    'Wie im Original: ein Weg im Bau verbindet sich mit einem anderen Weg oder endet mit einer neuen Fahne nur mit einem Sonderklick (rechte Maustaste oder die linke bei gedrückter rechter). Aus: ein Linksklick auf einen Weg verbindet auch.'),
  ('', 'Sand on new maps'): ('Piasek na mapach', 'Sand auf Karten'),
  ('', 'How much desert new maps get: None, 10% of normal ... Normal. Not the missions. In a LAN game the setting of the server counts.'):
    ('Ile pustyni mają nowe mapy: Brak, 10% normy ... Normalnie. Nie dotyczy misji. W grze LAN liczy się ustawienie serwera.',

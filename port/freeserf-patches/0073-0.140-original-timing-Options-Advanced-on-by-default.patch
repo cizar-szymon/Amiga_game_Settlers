@@ -1,0 +1,950 @@
+From 0ef1af5e434cc797ae465fca350c5ee5db4b6768 Mon Sep 17 00:00:00 2001
+From: cizar-szymon <szymon@cs-lab.eu>
+Date: Wed, 25 Nov 2026 14:19:38 +0100
+Subject: [PATCH] 0.140: original timing (Options -> Advanced, on by default;
+ Game::orig_timing, in the saves and in SETUP 7): every 4th update a loop of
+ the Amiga original (8 ticks, @0x22b0a), flags and buildings by slots of
+ next_index (@0x25b3e, @0xac2e); a fallen knight lowers the military score
+ once (in the fight, @0xceb8), the score counted again from the knights after
+ loading, the chart history within 0-100; option Roads as the original
+ (Options -> Video, special click joins a road); the gold star of a panel
+ button turns (16 frames, 40 ms, @0x24e6)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/advanced-box.cc      | 20 ++++++++-
+ src/data-source-amiga.cc | 12 ++++-
+ src/data.cc              |  4 +-
+ src/game-init.cc         |  1 +
+ src/game.cc              | 97 ++++++++++++++++++++++++++++++++++++++--
+ src/game.h               | 22 +++++++++
+ src/interface.cc         | 35 ++++++++++++++-
+ src/interface.h          | 16 +++++++
+ src/lan-sync.cc          | 15 ++++---
+ src/mission.cc           |  3 ++
+ src/mission.h            |  3 ++
+ src/panel.cc             | 31 +++++++++++++
+ src/panel.h              |  6 +++
+ src/player.cc            |  2 +
+ src/player.h             |  8 +++-
+ src/popup.cc             |  7 ++-
+ src/serf.cc              | 58 +++++++++++++++++++++---
+ src/serf.h               |  8 +++-
+ src/viewport.cc          | 13 +++++-
+ 19 files changed, 334 insertions(+), 27 deletions(-)
+
+diff --git a/src/advanced-box.cc b/src/advanced-box.cc
+index 7175e1f..47fe6d2 100644
+--- a/src/advanced-box.cc
++++ b/src/advanced-box.cc
+@@ -117,6 +117,14 @@ music_text(const Interface *interface) {
+ }
+ 
+ static const Option options[] = {
++  /* The scheduler of the original (Game::orig_timing), first. */
++  { N_("Original timing"), &Interface::get_original_timing, nullptr,
++    &Interface::switch_original_timing, nullptr,
++    N_("The game runs as the original on the Amiga: it moves on 12.5 "
++       "times a second, each flag and building has its turn once in 3-4 "
++       "seconds (the castle sends or takes its knights one at a time). "
++       "Off: everything every 20 ms, the game is quicker. The game now "
++       "too; in a LAN game the server's setting counts.") },
+   { N_("Invert scrolling"), &Interface::get_invert_scrolling, nullptr,
+     &Interface::switch_invert_scrolling, nullptr,
+     N_("The map moves the other way when it is dragged with the mouse. The cursor keys stay as they are.") },
+@@ -174,6 +182,14 @@ static const Option video_options[] = {
+     &Interface::switch_fast_building, nullptr,
+     N_("An option of the original. A double click on a free building "
+        "site opens the choice of buildings at once.") },
++  /* Roads as the original: a special click joins a road / ends with a new
++     flag (Interface::build_road_segment). */
++  { N_("Roads as the original"), &Interface::get_original_road_clicks,
++    nullptr, &Interface::switch_original_road_clicks, nullptr,
++    N_("As the original: a road being built joins another road, or ends "
++       "with a new flag, only with a special click (the right mouse "
++       "button, or the left one with the right held). Off: a left click "
++       "on a road joins it too.") },
+   /* Less desert on new maps (not missions). */
+   { N_("Sand on new maps"), nullptr, sand_text, &Interface::more_sand,
+     &Interface::less_sand,
+@@ -291,12 +307,12 @@ typedef struct PageInfo {
+ 
+ static const PageInfo pages[] = {
+ #ifdef __AMIGA__
+-  { nullptr, options, sizeof(options) / sizeof(options[0]), 172 },
++  { nullptr, options, sizeof(options) / sizeof(options[0]), 192 },
+ #else
+   { nullptr, options, sizeof(options) / sizeof(options[0]), 256 },
+ #endif
+   { N_("Video"), video_options,
+-    sizeof(video_options) / sizeof(video_options[0]), 244 },
++    sizeof(video_options) / sizeof(video_options[0]), 264 },
+   { N_("Audio"), audio_options,
+     sizeof(audio_options) / sizeof(audio_options[0]), 184 },
+ };
+diff --git a/src/data-source-amiga.cc b/src/data-source-amiga.cc
+index a3d124e..774d14c 100644
+--- a/src/data-source-amiga.cc
++++ b/src/data-source-amiga.cc
+@@ -579,11 +579,21 @@ DataSourceAmiga::get_sprite_parts(Data::Resource res, size_t index) {
+       if (index < 17) {
+         sprite = get_menu_sprite(index, data_pointers[16], 32, 32, 16, 0);
+       } else {
++        /* 17-24: the starred buttons with the star's first frame; from 32:
++           32 + 16 * (button - 17) + frame, the 16 frames of the turning
++           star (PanelBar::draw_panel_buttons; in the original a hardware
++           sprite, frame (frames of the display / 2) & 15 @0x24e6). */
++        size_t frame = 0;
++        if (index >= 32) {
++          frame = (index - 32) & 15;
++          index = 17 + ((index - 32) >> 4);
++        }
+         index -= 17;
++        if (index >= 8) break;
+         unsigned int backs[] = {3, 4, 10, 12, 14, 16, 2, 8};
+         PSpriteAmiga s = get_menu_sprite(backs[index], data_pointers[16],
+                                          32, 32, 16, 0);
+-        PSpriteAmiga star = get_star_sprite(0);
++        PSpriteAmiga star = get_star_sprite(frame);
+         if (star) {
+           s->stick(star, 0, 2);
+         }
+diff --git a/src/data.cc b/src/data.cc
+index baddc57..4ce32b8 100644
+--- a/src/data.cc
++++ b/src/data.cc
+@@ -73,7 +73,9 @@ DataResource data_resources[] = {
+   { Data::AssetIcon,         Data::TypeSprite,    318, "icon"          },
+   { Data::AssetMapObject,    Data::TypeSprite,    194, "map_object"    },
+   { Data::AssetMapShadow,    Data::TypeSprite,    194, "map_shadow"    },
+-  { Data::AssetPanelButton,  Data::TypeSprite,    25,  "panel_button"  },
++  /* 25 of the data; 32..159: the starred buttons with each frame of the
++     turning star (Amiga data, PanelBar::draw_panel_buttons). */
++  { Data::AssetPanelButton,  Data::TypeSprite,   160,  "panel_button"  },
+   { Data::AssetFrameBottom,  Data::TypeSprite,    26,  "frame_bottom"  },
+   { Data::AssetSerfTorso,    Data::TypeSprite,    541, "serf_torso"    },
+   { Data::AssetSerfHead,     Data::TypeSprite,    630, "serf_head"     },
+diff --git a/src/game-init.cc b/src/game-init.cc
+index 02037e0..090e9b6 100644
+--- a/src/game-init.cc
++++ b/src/game-init.cc
+@@ -501,6 +501,7 @@ GameInitBox::handle_action(int action) {
+   switch (action) {
+     case ActionStartGame: {
+       mission->set_terraforming(interface->get_terraforming());
++      mission->set_orig_timing(interface->get_original_timing());
+       if (is_custom()) {
+         mission->set_sand_percent(interface->get_sand_percent());
+         mission->set_rock_percent(interface->get_rock_percent());
+diff --git a/src/game.cc b/src/game.cc
+index acfbdbc..516a0d8 100644
+--- a/src/game.cc
++++ b/src/game.cc
+@@ -63,6 +63,8 @@ Game::Game()
+   , winning_player(-1)
+   , game_end_pending(false)
+   , terraforming(false)
++  , orig_timing(false)
++  , orig_phase(0)
+   , ai_game() {
+   players = Players(this);
+   flags = Flags(this);
+@@ -358,6 +360,20 @@ Game::update_inventories() {
+ /* Update flags as part of the game progression. */
+ void
+ Game::update_flags() {
++  if (orig_timing) {
++    /* The flags of the slot (Game::orig_timing). */
++    if (next_index >= 32) return;
++    unsigned int n = flags.get_max_index();
++    for (unsigned int base = next_index * 32; base < n; base += 1024) {
++      for (unsigned int i = base; i < base + 32 && i < n; i++) {
++        Flag *flag = flags[i];
++        if (flag == nullptr || i == 0) continue;
++        flag->serf_request_clear();
++        flag->update();
++      }
++    }
++    return;
++  }
+   for (Flag *flag : flags) {
+     flag->serf_request_clear();
+     flag->update();
+@@ -635,6 +651,21 @@ Game::send_geologist(Flag *dest) {
+ /* Update buildings as part of the game progression. */
+ void
+ Game::update_buildings() {
++  if (orig_timing) {
++    /* The buildings of the slot (Game::orig_timing). */
++    if (next_index >= 32) return;
++    for (unsigned int base = next_index * 32;
++         base < buildings.get_max_index(); base += 1024) {
++      for (unsigned int i = base;
++           i < base + 32 && i < buildings.get_max_index(); i++) {
++        Building *building = buildings[i];
++        if (building == nullptr || i == 0) continue;
++        building->clear_serf_request_failure();
++        building->update(tick);
++      }
++    }
++    return;
++  }
+   Buildings blds(buildings);
+   Buildings::Iterator i = blds.begin();
+   while (i != blds.end()) {
+@@ -677,6 +708,10 @@ Game::update_serfs() {
+     if (index >= table_n) break;  /* no serf past the table */
+     uint32_t m = table[index];
+     if (m == 0xffffffffu) continue;
++    if (orig_schedule_serfs &&
++        (next_index >= 32 || (index & 15) != (next_index & 15))) {
++      continue;  /* trial: the serfs of the slot */
++    }
+     if (marks && index < serf_loop_mark.size() &&
+         serf_loop_mark[index] == 2) {
+       continue;  /* made while this runs */
+@@ -738,19 +773,23 @@ void
+ Game::record_player_history(int max_level, int aspect,
+                             const int history_index[],
+                             const Values &values) {
+-  unsigned int total = 0;
++  /* 64-bit sum and at most 100 percent: a 32-bit sum ran over with a
++     wrong (huge) value and the chart was drawn outside its frame. */
++  uint64_t total = 0;
+   for (auto value : values) {
+     total += value.second;
+   }
+-  total = std::max(1u, total);
++  if (total == 0) total = 1;
+ 
+   for (int i = 0; i < max_level+1; i++) {
+     int mode = (aspect << 2) | i;
+     int index = history_index[i];
+     for (auto value : values) {
+       uint64_t val = value.second;
++      uint64_t percent = (100*val)/total;
++      if (percent > 100) percent = 100;
+       players[value.first]->set_player_stat_history(mode, index,
+-                                           static_cast<int>((100*val)/total));
++                                           static_cast<int>(percent));
+     }
+   }
+ }
+@@ -1004,6 +1043,7 @@ Game::update_game_stats() {
+    milliseconds of the parts of update() add up in game_prof. */
+ unsigned long (*game_prof_detail_ms)() = nullptr;  /* per object (-P) */
+ bool Game::serf_mirror_verify = false;
++bool Game::orig_schedule_serfs = false;
+ unsigned long Game::serf_mirror_errors = 0;
+ unsigned long (*game_prof_ms)() = nullptr;
+ unsigned long game_prof[64];
+@@ -1034,9 +1074,19 @@ Game::update() {
+     return;
+   }
+ 
++  /* Original timing: one loop of the original in 4 updates (80 ms). */
++  if (orig_timing) {
++    orig_phase = (orig_phase + 1) & 3;
++    if (orig_phase != 0) {
++      last_tick = tick;
++      tick_diff = 0;
++      return;
++    }
++  }
++
+   /* Update tick counters based on game speed */
+   last_tick = tick;
+-  tick += game_speed;
++  tick += orig_timing ? 4 * game_speed : game_speed;
+   tick_diff = tick - last_tick;
+   ai_game.ticks_288 = (ai_game.ticks_288 + tick_diff) & 0xffff;
+ 
+@@ -3428,6 +3478,16 @@ operator >> (SaveReaderText &reader, Game &game) {
+     game_reader->value("game_end_pending") >> pending;
+     game.game_end_pending = (pending != 0);
+   }
++  /* Saves without it: the timing of the port before (a game alone takes
++     the setting of the player, Interface::set_game; a LAN game the
++     server's, from its save). */
++  game.orig_timing = false;
++  game.orig_phase = 0;
++  if (game_reader->has_value("original_timing")) {
++    int on = 0;
++    game_reader->value("original_timing") >> on;
++    game.orig_timing = (on != 0);
++  }
+   game.terraforming = false;  /* saves without it: as the original */
+   if (game_reader->has_value("terraforming")) {
+     int on = 0;
+@@ -3527,6 +3587,34 @@ operator >> (SaveReaderText &reader, Game &game) {
+   game.game_speed = 0;
+   game.game_speed_save = DEFAULT_GAME_SPEED;
+ 
++  /* The military score counted again from the knights: saves made before
++     the fix of the double lowering (Serf::set_fight_outcome) keep a too
++     low (or wrapped) score. A knight losing a fight now going on has lost
++     his score already. */
++  {
++    unsigned int score[GAME_MAX_PLAYER_COUNT] = {0};
++    for (Serf *serf : game.serfs) {
++      if (serf->get_index() == 0) continue;
++      Serf::Type t = serf->get_type();
++      if (t < Serf::TypeKnight0 || t > Serf::TypeKnight4) continue;
++      if (serf->get_owner() >= GAME_MAX_PLAYER_COUNT) continue;
++      score[serf->get_owner()] += 1u << (t - Serf::TypeKnight0);
++    }
++    for (Serf *serf : game.serfs) {
++      if (serf->get_index() == 0) continue;
++      Serf *loser = serf->fight_loser();
++      if (loser == nullptr) continue;
++      Serf::Type t = loser->get_type();
++      if (t < Serf::TypeKnight0 || t > Serf::TypeKnight4) continue;
++      if (loser->get_owner() >= GAME_MAX_PLAYER_COUNT) continue;
++      score[loser->get_owner()] -= 1u << (t - Serf::TypeKnight0);
++    }
++    for (Player *player : game.players) {
++      if (player == nullptr) continue;
++      player->set_military_score(score[player->get_index()]);
++    }
++  }
++
+   /* Older saves did not keep the castle of a player. */
+   for (Building *building : game.buildings) {
+     if (building->get_index() == 0 ||
+@@ -3586,6 +3674,7 @@ operator << (SaveWriterText &writer, Game &game) {
+     game.inventory_schedule_counter;
+   writer.value("game_end_pending") << (game.game_end_pending ? 1 : 0);
+   writer.value("terraforming") << (game.terraforming ? 1 : 0);
++  writer.value("original_timing") << (game.orig_timing ? 1 : 0);
+   writer.value("map.gold_morale_factor") << game.map_gold_morale_factor;
+   writer.value("player_score_leader") <<
+     ((game.land_leader >= 0 ? BIT(game.land_leader) : 0) |
+diff --git a/src/game.h b/src/game.h
+index f52ac51..d79edeb 100644
+--- a/src/game.h
++++ b/src/game.h
+@@ -106,6 +106,11 @@ class Game {
+   }
+   /* simtest -V: the table checked against the serfs every step. */
+   static bool serf_mirror_verify;
++  /* TRIAL (simtest -O2): also the serfs as those off the screen in the
++     original (@0xbd1a): index & 15 = slot & 15, slots 0..31 (twice a
++     cycle), and the rest of the time of a walking step dropped (@0xee86:
++     counter = time - 1, Freeserf adds). */
++  static bool orig_schedule_serfs;
+   static unsigned long serf_mirror_errors;
+   void clear_serf_mirror(unsigned int index) {
+     if (index < serf_mirror.size()) serf_mirror[index] = 0xffffffffu;
+@@ -155,6 +160,18 @@ class Game {
+      good; lumberjacks fell dead trees too, first. In the saves; a LAN game
+      has the server's. */
+   bool terraforming;
++  /* Original timing (Options -> Advanced, on by default): the scheduler
++     of the Amiga original. Its main loop runs at most every 4th display
++     frame (@0x22b0a, 12.5 a second, 8 ticks); per loop the slot
++     next_index (@0x9864) and, for slots 0..31, only the flags (@0x25b3e)
++     and buildings (@0xac2e) of that slot: index bits 5-9 = slot, each one
++     once in 33 (49 with computer players) loops. Here: every 4th update
++     (orig_phase) is such a loop with 4 times the ticks, the others do
++     nothing; the serfs every loop (in the original those on the screen;
++     the others twice a cycle, orig_schedule_serfs). In the saves; a LAN
++     game has the server's. */
++  bool orig_timing;
++  unsigned int orig_phase;
+ 
+   /* Work fields of the computer players. */
+   GameAI ai_game;
+@@ -196,6 +213,11 @@ class Game {
+   }
+   bool is_game_end_pending() const { return game_end_pending; }
+   bool get_terraforming() const { return terraforming; }
++  bool get_orig_timing() const { return orig_timing; }
++  void set_orig_timing(bool on) {
++    if (on != orig_timing) orig_phase = 0;
++    orig_timing = on;
++  }
+   void set_terraforming(bool on) { terraforming = on; }
+   /* A tree planted at pos (terraforming): the sand around it is grass. */
+   void green_sand_around(MapPos pos);
+diff --git a/src/interface.cc b/src/interface.cc
+index bc6e42f..b38c99b 100644
+--- a/src/interface.cc
++++ b/src/interface.cc
+@@ -84,7 +84,10 @@ Interface::Interface()
+   tree_variety = true;
+   wild_boars = true;
+   terraforming = false;
++  original_timing = true;
++  lan_starting = false;
+   fast_building = true;
++  original_road_clicks = false;
+   fast_mapclick = true;
+   pathway_scrolling = true;
+   minimap_options.ownership = 0;
+@@ -274,10 +277,13 @@ Interface::apply_settings() {
+   tree_variety = settings.get("advanced", "tree_variety", true);
+   wild_boars = settings.get("advanced", "wild_boars", true);
+   terraforming = settings.get("advanced", "terraforming", false);
++  original_timing = settings.get("advanced", "original_timing", true);
+   EventLoop::catch_up_mode = std::max(0, std::min(2, settings.get(
+     "advanced", "large_games", 1)));
+   fast_building = settings.get("options", "fast_building", true);
+   fast_mapclick = settings.get("options", "fast_mapclick", true);
++  original_road_clicks = settings.get("options", "original_road_clicks",
++                                      false);
+   pathway_scrolling = true;  /* always (no longer in the Video box) */
+   minimap_options.ownership = std::max(0, std::min(2,
+     settings.get("map_window", "ownership", minimap_options.ownership)));
+@@ -364,9 +370,11 @@ Interface::store_settings() {
+   settings.set("advanced", "tree_variety", tree_variety);
+   settings.set("advanced", "wild_boars", wild_boars);
+   settings.set("advanced", "terraforming", terraforming);
++  settings.set("advanced", "original_timing", original_timing);
+   settings.set("advanced", "large_games", EventLoop::catch_up_mode);
+   settings.set("options", "fast_building", fast_building);
+   settings.set("options", "fast_mapclick", fast_mapclick);
++  settings.set("options", "original_road_clicks", original_road_clicks);
+   settings.set("map_window", "ownership", minimap_options.ownership);
+   settings.set("map_window", "roads", minimap_options.roads);
+   settings.set("map_window", "advanced", minimap_options.advanced);
+@@ -730,7 +738,10 @@ Interface::open_lan_box(PGameInfo mission) {
+ bool
+ Interface::start_lan_game_from_save(const std::string &save, bool server,
+                                     unsigned int delay) {
+-  if (!GameManager::get_instance().load_game_text(save)) {
++  lan_starting = true;
++  bool loaded = GameManager::get_instance().load_game_text(save);
++  lan_starting = false;
++  if (!loaded) {
+     return false;
+   }
+   lan_game.reset(new LanGame(this, lan_link, server, delay));
+@@ -754,7 +765,10 @@ Interface::start_lan_game(const std::string &setup, bool server) {
+     return false;
+   }
+   mission->set_game_random(seed);
+-  if (!GameManager::get_instance().start_game(mission)) {
++  lan_starting = true;
++  bool started = GameManager::get_instance().start_game(mission);
++  lan_starting = false;
++  if (!started) {
+     return false;
+   }
+   /* The link goes on in the game; the boxes go. */
+@@ -1215,6 +1229,11 @@ Interface::set_game(PGame new_game) {
+   }
+ 
+   game = std::move(new_game);
++  /* A game alone runs with the player's timing (also an older save); a
++     LAN game with the server's. */
++  if (game && !lan_starting) {
++    game->set_orig_timing(original_timing);
++  }
+   autosave_last_ticks = EventLoop::get_instance().get_ticks();
+   autosave_last_game_tick = 0;
+ 
+@@ -1358,6 +1377,9 @@ Interface::build_road_segment(Direction dir, bool special) {
+   PMap map = game->get_map();
+   MapPos target = map->move(map_cursor_pos, dir);
+   if (map->paths(target) != 0 && !map->has_flag(target)) {
++    if (original_road_clicks && !special) {
++      return -1;  /* Roads as the original: a special click joins. */
++    }
+     if (!game->can_join_road(map_cursor_pos, dir, player)) {
+       return -1;
+     }
+@@ -1939,6 +1961,15 @@ Interface::next_large_game_mode() {
+   settings.save();
+ }
+ 
++void
++Interface::switch_original_timing() {
++  original_timing = !original_timing;
++  /* The game now too, not a LAN game (both sides must have the same). */
++  if (game && !lan_game) {
++    game->set_orig_timing(original_timing);
++  }
++}
++
+ void
+ Interface::switch_terraforming() {
+   terraforming = !terraforming;
+diff --git a/src/interface.h b/src/interface.h
+index f6a73ac..229e26c 100644
+--- a/src/interface.h
++++ b/src/interface.h
+@@ -159,6 +159,12 @@ class Interface : public GuiObject, public GameManager::Handler {
+      trees): new games, and the game
+      now unless it is a LAN game (the server's from its start). */
+   bool terraforming;
++  /* Original timing (on by default, user 25.11.2026): the game runs by
++     the scheduler of the Amiga original (Game::orig_timing). A game
++     alone takes it at its start and when it is switched; a LAN game has
++     the server's (SETUP, or its save). */
++  bool original_timing;
++  bool lan_starting;  /* set_game of a LAN game: the server's timing */
+   /* Options of the original game (its Options box). Fast building: a
+      double click on a building site opens the choice of buildings.
+      Pathway scrolling: the map follows the end of the road being built.
+@@ -167,6 +173,11 @@ class Interface : public GuiObject, public GameManager::Handler {
+   bool fast_building;
+   bool fast_mapclick;
+   bool pathway_scrolling;
++  /* Roads as the original (off by default, user 6.11.2026): a road being
++     built joins an existing road, or ends with a new flag, only with a
++     special click - the right button, or the left one with the right
++     held; a normal click on a road is refused. */
++  bool original_road_clicks;
+   unsigned int autosave_minutes;
+ 
+  public:
+@@ -268,6 +279,8 @@ class Interface : public GuiObject, public GameManager::Handler {
+   void switch_wild_boars() { wild_boars = !wild_boars; }
+   bool get_terraforming() const { return terraforming; }
+   void switch_terraforming();
++  bool get_original_timing() const { return original_timing; }
++  void switch_original_timing();
+   /* Options -> Video -> Large games (EventLoop::catch_up_mode). */
+   int get_large_game_mode() const;
+   void next_large_game_mode();
+@@ -288,6 +301,9 @@ class Interface : public GuiObject, public GameManager::Handler {
+   void sound_volume_down();
+   bool get_fast_building() const { return fast_building; }
+   void switch_fast_building() { fast_building = !fast_building; }
++  bool get_original_road_clicks() const { return original_road_clicks; }
++  void switch_original_road_clicks() {
++    original_road_clicks = !original_road_clicks; }
+   bool get_fast_mapclick() const { return fast_mapclick; }
+   void switch_fast_mapclick() { fast_mapclick = !fast_mapclick; }
+   bool get_pathway_scrolling() const { return pathway_scrolling; }
+diff --git a/src/lan-sync.cc b/src/lan-sync.cc
+index 3508340..af28d0b 100644
+--- a/src/lan-sync.cc
++++ b/src/lan-sync.cc
+@@ -30,10 +30,10 @@
+ #include "src/player.h"
+ 
+ /* The version of SETUP. */
+-static const int kSetupVersion = 6;
++static const int kSetupVersion = 7;
+ 
+-/* "6 <map size> <random base> <seed> <delay turns> <sand %> <rocks %>
+-   <dead trees %> <foresters on sand 0/1> <players>" and for each player "<face> <r> <g> <b> <intelligence> <supplies> <reproduction>". */
++/* "7 <map size> <random base> <seed> <delay turns> <sand %> <rocks %>
++   <dead trees %> <foresters on sand 0/1> <original timing 0/1> <players>" and for each player "<face> <r> <g> <b> <intelligence> <supplies> <reproduction>". */
+ std::string
+ lan_encode_setup(PGameInfo mission, const Random &seed,
+                  unsigned int delay) {
+@@ -44,6 +44,7 @@ lan_encode_setup(PGameInfo mission, const Random &seed,
+     << mission->get_sand_percent() << ' ' << mission->get_rock_percent()
+     << ' ' << mission->get_dead_tree_percent()
+     << ' ' << (mission->get_terraforming() ? 1 : 0)
++    << ' ' << (mission->get_orig_timing() ? 1 : 0)
+     << ' ' << mission->get_player_count();
+   for (size_t i = 0; i < mission->get_player_count(); i++) {
+     PPlayerInfo p = mission->get_player(i);
+@@ -65,12 +66,13 @@ lan_decode_setup(const std::string &data, Random *seed,
+   size_t count = 0;
+   std::string base, seed_text;
+   unsigned int turns = 0, sand = 100, rocks = 100, dead_trees = 100;
+-  unsigned int terraforming = 0;
++  unsigned int terraforming = 0, orig_timing = 0;
+   s >> version >> map_size >> base >> seed_text >> turns >> sand >> rocks
+-    >> dead_trees >> terraforming >> count;
++    >> dead_trees >> terraforming >> orig_timing >> count;
+   if (!s || version != kSetupVersion || base.size() != 16 ||
+       seed_text.size() != 16 || turns < 1 || turns > 16 || sand > 100 ||
+-      rocks > 100 || dead_trees > 100 || terraforming > 1 || count < 2 ||
++      rocks > 100 || dead_trees > 100 || terraforming > 1 || orig_timing > 1 ||
++      count < 2 ||
+       count > 4) {
+     return nullptr;
+   }
+@@ -80,6 +82,7 @@ lan_decode_setup(const std::string &data, Random *seed,
+   mission->set_rock_percent(rocks);
+   mission->set_dead_tree_percent(dead_trees);
+   mission->set_terraforming(terraforming != 0);
++  mission->set_orig_timing(orig_timing != 0);
+   mission->remove_all_players();
+   for (size_t i = 0; i < count; i++) {
+     unsigned int face, r, g, b, intelligence, supplies, reproduction;
+diff --git a/src/mission.cc b/src/mission.cc
+index 79047b7..b78a775 100644
+--- a/src/mission.cc
++++ b/src/mission.cc
+@@ -388,6 +388,7 @@ GameInfo::GameInfo(const Random &_random_base)
+   , rock_percent(100)
+   , dead_tree_percent(100)
+   , terraforming(false)
++  , orig_timing(false)
+   , name(_random_base)
+   , game_type(Game::GameTypeOnePlayer)
+   , level(0) {
+@@ -400,6 +401,7 @@ GameInfo::GameInfo(const GameInfo::Mission *mission_preset)
+   , rock_percent(100)
+   , dead_tree_percent(100)
+   , terraforming(false)
++  , orig_timing(false)
+   , game_type(Game::GameTypeMission)
+   , level(0) {
+   map_size = 3;
+@@ -545,6 +547,7 @@ GameInfo::instantiate() {
+   }
+   game->set_game_type(game_type, level);
+   game->set_terraforming(terraforming);
++  game->set_orig_timing(orig_timing);
+ 
+   /* Initialize player and build initial castle */
+   for (PPlayerInfo player_info : players) {
+diff --git a/src/mission.h b/src/mission.h
+index 52c615a..bf96f08 100644
+--- a/src/mission.h
++++ b/src/mission.h
+@@ -112,6 +112,7 @@ class GameInfo {
+   unsigned int rock_percent;
+   unsigned int dead_tree_percent;
+   bool terraforming;
++  bool orig_timing;  /* Game::orig_timing */
+   PlayerInfos players;
+   std::string name;
+   int game_type;  /* Game::GameType */
+@@ -135,6 +136,8 @@ class GameInfo {
+   unsigned int get_dead_tree_percent() const { return dead_tree_percent; }
+   bool get_terraforming() const { return terraforming; }
+   void set_terraforming(bool on) { terraforming = on; }
++  bool get_orig_timing() const { return orig_timing; }
++  void set_orig_timing(bool on) { orig_timing = on; }
+   void set_dead_tree_percent(unsigned int percent) {
+     dead_tree_percent = percent; }
+   void set_game_random(const Random &random) {
+diff --git a/src/panel.cc b/src/panel.cc
+index c9fe167..a7ae7ad 100644
+--- a/src/panel.cc
++++ b/src/panel.cc
+@@ -46,6 +46,12 @@ PanelBar::PanelBar(Interface *_interface) {
+     blink_timer->run();
+   }
+   blink_trigger = false;
++
++  star_frame = 0;
++  star_timer = Timer::create(2, 40, this);
++  if (star_timer != NULL) {
++    star_timer->run();
++  }
+ }
+ 
+ PanelBar::~PanelBar() {
+@@ -53,6 +59,19 @@ PanelBar::~PanelBar() {
+     delete blink_timer;
+     blink_timer = NULL;
+   }
++  if (star_timer != NULL) {
++    delete star_timer;
++    star_timer = NULL;
++  }
++}
++
++bool
++PanelBar::star_shown() const {
++  if (!enabled) return false;
++  for (int i = 0; i < 5; i++) {
++    if (panel_btns[i] >= ButtonBuildSmallStarred) return true;
++  }
++  return false;
+ }
+ 
+ /* Draw the frame around action buttons. */
+@@ -143,6 +162,11 @@ PanelBar::draw_panel_buttons() {
+ 
+     int sx = 64 + i*48;
+     int sy = 4;
++    if (button >= ButtonBuildSmallStarred) {
++      /* The turning star (see star_timer). */
++      button = 32 + 16 * (button - ButtonBuildSmallStarred) +
++               (star_frame & 15);
++    }
+     frame->draw_sprite(sx, sy, Data::AssetPanelButton, button);
+   }
+ }
+@@ -600,6 +624,13 @@ PanelBar::update() {
+ 
+ void
+ PanelBar::on_timer_fired(unsigned int id) {
++  if (id == 2) {
++    if (star_shown()) {
++      star_frame = (star_frame + 1) & 15;
++      set_redraw();
++    }
++    return;
++  }
+   blink_trigger = !blink_trigger;
+   set_redraw();
+ }
+diff --git a/src/panel.h b/src/panel.h
+index 4988822..9df3baa 100644
+--- a/src/panel.h
++++ b/src/panel.h
+@@ -60,6 +60,12 @@ class PanelBar : public GuiObject, public Timer::Handler {
+   int panel_btns[5];
+   Timer *blink_timer;
+   bool blink_trigger;
++  /* The star of a starred button turns: a frame every 40 ms (16 frames,
++     as the original, 25 a second). The timer redraws the panel only while
++     a star is shown. */
++  Timer *star_timer;
++  unsigned int star_frame;
++  bool star_shown() const;
+ 
+  public:
+   explicit PanelBar(Interface *interface);
+diff --git a/src/player.cc b/src/player.cc
+index d43bda4..2734b43 100644
+--- a/src/player.cc
++++ b/src/player.cc
+@@ -1111,6 +1111,8 @@ Player::update_emergency_program() {
+   }
+ }
+ 
++unsigned long Player::res_made_total = 0;
++
+ /* Update player game state as part of the game progression. */
+ void
+ Player::update() {
+diff --git a/src/player.h b/src/player.h
+index 645585b..c455f7e 100644
+--- a/src/player.h
++++ b/src/player.h
+@@ -325,7 +325,12 @@ class Player : public GameObject {
+   void decrease_serf_count(Serf::Type type);
+   int *get_serfs() { return reinterpret_cast<int*>(serf_count); }
+ 
+-  void increase_res_count(Resource::Type type) { resource_count[type]++; }
++  /* simtest: all resources made (trial of Game::orig_schedule). */
++  static unsigned long res_made_total;
++  void increase_res_count(Resource::Type type) {
++    resource_count[type]++;
++    res_made_total++;
++  }
+   void decrease_res_count(Resource::Type type) { resource_count[type]--; }
+ 
+   void building_founded(Building *building);
+@@ -360,6 +365,7 @@ class Player : public GameObject {
+   int get_military_score() const;
+   void increase_military_score(int val) { total_military_score += val; }
+   void decrease_military_score(int val) { total_military_score -= val; }
++  void set_military_score(unsigned int val) { total_military_score = val; }
+   void increase_military_max_gold(int val) { military_max_gold += val; }
+   int get_score() const;
+   unsigned int get_initial_supplies() const { return initial_supplies; }
+diff --git a/src/popup.cc b/src/popup.cc
+index f055883..7cacff4 100644
+--- a/src/popup.cc
++++ b/src/popup.cc
+@@ -1000,10 +1000,13 @@ PopupBox::draw_player_stat_chart(const int *data, int index,
+   int lw = 112;
+   int lh = 100;
+ 
+-  int prev_value = data[index];
++  /* Values of 0-100 (percent); older saves may hold wrong ones (the
++     military score fell below 0): kept within the chart. */
++  auto chart_clamp = [](int v) { return v < 0 ? 0 : (v > 100 ? 100 : v); };
++  int prev_value = chart_clamp(data[index]);
+ 
+   for (int i = 0; i < lw; i++) {
+-    int value = data[index];
++    int value = chart_clamp(data[index]);
+     index = index > 0 ? index-1 : (lw-1);
+ 
+     if (value > 0 || prev_value > 0) {
+diff --git a/src/serf.cc b/src/serf.cc
+index 8ffd7aa..3e35d2a 100644
+--- a/src/serf.cc
++++ b/src/serf.cc
+@@ -31,6 +31,14 @@
+ #include "src/log.h"
+ #include "src/debug.h"
+ #include "src/misc.h"
++
++/* simtest: the resources delivered to buildings (trial of
++   Game::orig_schedule). */
++unsigned long serf_delivered_total = 0;
++unsigned long serf_walk_steps_total = 0;  /* transporters' steps on roads */
++unsigned long serf_step_ticks_actual = 0, serf_step_ticks_nominal = 0;
++bool serf_step_stats = false;  /* simtest sets it */
++unsigned long serf_fights_total = 0;  /* simtest */
+ #include "src/inventory.h"
+ #include "src/savegame.h"
+ 
+@@ -327,7 +335,7 @@ Serf::sync_mirror() {
+ /* Change type of serf and update all global tables
+    tracking serf types. */
+ void
+-Serf::set_type(Serf::Type new_type) {
++Serf::set_type(Serf::Type new_type, bool military_score) {
+   if (new_type == type) {
+     return;
+   }
+@@ -348,7 +356,7 @@ Serf::set_type(Serf::Type new_type) {
+     player->increase_serf_count(new_type);
+   }
+ 
+-  if (old_type >= TypeKnight0 &&
++  if (military_score && old_type >= TypeKnight0 &&
+       old_type <= TypeKnight4) {
+     int value = 1 << (old_type - TypeKnight0);
+     player->decrease_military_score(value);
+@@ -1033,6 +1041,21 @@ Serf::get_walking_animation(int h_diff, Direction dir, int switch_pos) {
+ void
+ Serf::change_direction(Direction dir, int alt_end) {
+   PMap map = game->get_map();
++  if (serf_step_stats && type == TypeTransporter && animation < 81) {
++    /* simtest: the time of a step on a road against its nominal time. */
++    static std::vector<unsigned int> last;
++    unsigned int now = game->get_tick();
++    if (index >= last.size()) last.resize(index + 256, 0);
++    if (last[index] != 0) {
++      unsigned int actual = now - last[index];
++      unsigned int nominal = counter_from_animation[animation] + 1;
++      if (actual < 3 * nominal) {
++        serf_step_ticks_actual += actual;
++        serf_step_ticks_nominal += nominal;
++      }
++    }
++    last[index] = now;
++  }
+   MapPos new_pos = map->move(pos, dir);
+ 
+   if (!map->has_serf(new_pos)) {
+@@ -1075,7 +1098,14 @@ Serf::change_direction(Direction dir, int alt_end) {
+   if (!alt_end) s.walking.wait_counter = 0;
+   pos = new_pos;
+   map->set_serf_index(pos, get_index());
+-  counter += counter_from_animation[animation];
++  if (serf_step_stats && type == TypeTransporter) {
++    serf_walk_steps_total++;  /* simtest */
++  }
++  if (Game::orig_schedule_serfs) {
++    counter = counter_from_animation[animation] - 1;  /* trial */
++  } else {
++    counter += counter_from_animation[animation];
++  }
+   if (alt_end && counter < 0) {
+     if (map->has_flag(new_pos)) {
+       counter = 0;
+@@ -2337,6 +2367,7 @@ Serf::handle_serf_delivering_state() {
+       Building *building =
+                   game->get_building_at_pos(game->get_map()->move_up_left(pos));
+       building->requested_resource_delivered(res);
++      serf_delivered_total++;
+     }
+ 
+     animation = 4 + 9 - (animation - (3 + 10*9));
+@@ -4494,6 +4525,20 @@ Serf::handle_serf_knight_engaging_building_state() {
+   }
+ }
+ 
++Serf *
++Serf::fight_loser() {
++  if (state != StateKnightAttacking && state != StateKnightAttackingFree) {
++    return nullptr;
++  }
++  if (s.attacking.attacker_won == 0) return this;
++  return game->get_serf(s.attacking.def_index);
++}
++
++/* The loser of the fight loses his military score here, once (the Amiga
++   original @0xceb8 lowers the score and the count of his type; his death
++   later only changes his type bits). Freeserf lowered the score once more
++   when the dead knight's type was set: the military score of a player at
++   war fell to 0 with knights left, or below 0 (the statistics chart). */
+ void
+ Serf::set_fight_outcome(Serf *attacker, Serf *defender) {
+   /* Calculate "morale" for attacker. */
+@@ -4533,6 +4578,7 @@ Serf::set_fight_outcome(Serf *attacker, Serf *defender) {
+   }
+ 
+   game->get_player(player)->decrease_military_score(value);
++  serf_fights_total++;
+   attacker->s.attacking.move = game->random_int() & 0x70;
+ }
+ 
+@@ -4616,7 +4662,7 @@ Serf::handle_knight_attacking() {
+           set_state(StateKnightAttackingDefeatFree);
+           animation = 152 + get_type();
+           counter = 255;
+-          set_type(TypeDead);
++          set_type(TypeDead, false);  /* score lowered in the fight */
+         } else {
+           /* Defender returns to building. */
+           def_serf->enter_building(-1, 1);
+@@ -4625,7 +4671,7 @@ Serf::handle_knight_attacking() {
+           set_state(StateKnightAttackingDefeat);
+           animation = 152 + get_type();
+           counter = 255;
+-          set_type(TypeDead);
++          set_type(TypeDead, false);  /* score lowered in the fight */
+         }
+       } else {
+         /* Attacker won. */
+@@ -4654,7 +4700,7 @@ Serf::handle_knight_attacking() {
+         def_serf->tick = game->get_tick();
+         def_serf->animation = 147 + get_type();
+         def_serf->counter = 255;
+-        def_serf->set_type(TypeDead);
++        def_serf->set_type(TypeDead, false);  /* score lowered in the fight */
+       }
+     } else {
+       /* Go to next move in fight sequence. */
+diff --git a/src/serf.h b/src/serf.h
+index 5d101b1..bb49b45 100644
+--- a/src/serf.h
++++ b/src/serf.h
+@@ -389,7 +389,13 @@ class Serf : public GameObject {
+   void set_owner(unsigned int player_num) { owner = player_num; }
+ 
+   Type get_type() const { return type; }
+-  void set_type(Type type);
++  /* military_score false: the military score of the player is not
++     lowered for the old knight type (a knight dying in a fight: the fight
++     lowered it already, as the Amiga original @0xceb8). */
++  void set_type(Type type, bool military_score = true);
++  /* The knight that loses the fight going on (attacking states), or
++     nullptr. */
++  Serf *fight_loser();
+ 
+   bool playing_sfx() const { return sound; }
+   void start_playing_sfx() { sound = true; }
+diff --git a/src/viewport.cc b/src/viewport.cc
+index 11a74e4..514897a 100644
+--- a/src/viewport.cc
++++ b/src/viewport.cc
+@@ -2735,6 +2735,16 @@ Viewport::handle_right_hold(int lx, int ly) {
+ bool
+ Viewport::handle_click_both(int lx, int ly) {
+   MapPos clk_pos = map_pos_from_screen_pix(lx, ly);
++  if (interface->is_building_road() &&
++      interface->get_original_road_clicks()) {
++    /* Roads as the original: the left button with the right held is the
++       special click (joins a road, ends the road with a new flag). */
++    set_redraw();
++    if (road_end_clicks > 0) road_end_clicks--;
++    road_click(clk_pos, true);
++    if (!interface->is_building_road()) road_end_clicks = 2;
++    return true;
++  }
+   if (interface->is_building_road() ||
+       map->get_obj(clk_pos) == Map::ObjectNone ||
+       map->get_obj(clk_pos) > Map::ObjectCastle) {
+@@ -2784,7 +2794,8 @@ Viewport::handle_dbl_click(int lx, int ly, Event::Button button) {
+         adjacent = true;
+       }
+     }
+-    if (adjacent && map->paths(clk_pos) != 0 && !map->has_flag(clk_pos)) {
++    if (adjacent && map->paths(clk_pos) != 0 && !map->has_flag(clk_pos) &&
++        !interface->get_original_road_clicks()) {
+       /* A double click on the next road tile joins that road, like a
+          special click. */
+       road_click(clk_pos, true);
+-- 
+2.45.2.windows.1
+
